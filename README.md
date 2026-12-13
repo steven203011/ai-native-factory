@@ -1,87 +1,93 @@
-# AI-Native Factory — 可复用的 AI 自主研发流水线模板
+# AI-Native Factory — Reusable Agentic Engineering Template
 
-> **核心理念：Build the system that builds the app（先造一套专门造产品的系统）。**  
-> 人类负责**定意图、定优先级、审关键节点、点 Merge**；专业分工的 AI Agents 负责**写 Spec、拆计划、写代码、跑质检、多角色评审、修 CI、提炼经验**。
-
----
-
-## 这个模板仓里有什么？
-
-本仓库是一个**开箱即用、可一键复用**的 GitHub Template Repository，包含完整的 5 件套：
-
-1. **治理与上下文底座（`AGENTS.md` + `docs/`）**
-   - 给所有 AI Agent 提供统一的项目地图、架构边界、编码准则与硬护栏（禁止直推 `main`、禁止 Agent 自行 Approve/Merge PR）。
-2. **8 个专业分工的专家 Agent（`.github/agents/` + `.github/agent-memory/`）**
-   - 每个 Agent 只盯自己最擅长的领域，并拥有独立的跨会话记忆库：
-     - `product-spec-critic`（产品需求与验收标准把关）
-     - `architecture-advocate`（架构模块化与严格类型安全）
-     - `security-advocate`（安全漏洞、XSS、敏感信息防泄漏）
-     - `performance-advocate`（性能与包体积预算）
-     - `unit-testing-advocate`（测试质量与边界条件）
-     - `ux-a11y-guardian`（交互体验、无障碍与明暗主题一致性）
-     - `docs-update`（文档同步与防失效链接）
-     - `debugger`（根因定位与最小复现）
-3. **15 个覆盖全生命周期的 Copilot CLI Skills（`.github/skills/`）**
-   - **Stage 1 · 提需求与拆计划**：`/start-feature`、`/grade-spec`、`/grade-plan`、`/create-poc`、`/file-issue`
-   - **Stage 2 · 编码与提 PR**：`/implement-task`、`/implement-change`、`/auto-fix-issue`、`/push`
-   - **Stage 3 · 多角色评审与自动盯盘**：`/code-review`、`/deliberate`（多 Agent 投票裁决 `KEEP / WITHDRAW / ESCALATE`）、`/pr-babysit`、`/fix-ci`
-   - **Stage 4 · 复盘沉淀与巡检**：`/pr-learn`（从已合并 PR 提炼规则并经人审批写回文档和记忆）、`/sweep-bugs`
-4. **强确定性 CI 门禁 + 视觉回归 + Harness 自检（`.github/workflows/` + `scripts/`）**
-   - 格式化检查、ESLint、TypeScript 严检、文档断链 & Harness 结构校验、单测 **≥ 80% 覆盖率**、构建产物体积预算、Playwright 功能 E2E + 明/暗主题视觉截图回归、高风险改动 **HITL（人工确认）门禁**，以及专门检测 Agent/Skill 退化的 `eval:harness`。
-5. **可运行示范应用（`AI-Native Factory Board`）**
-   - 一个简洁的 React + TypeScript + Vite 任务流转看板（支持明/暗主题切换、任务录入、阶段流转、搜索筛选），让你第一天就能在浏览器里亲手验收效果。
+> **Core philosophy: Build the system that builds the app.**  
+> Humans own **product intent, prioritization, key approval gates, and final PR merges**. Specialized AI agents handle **specs, task planning, implementation, testing, multi-perspective code review, CI recovery, and continuous learning**.
 
 ---
 
-## 3 分钟快速上手（不懂代码也能跑）
+## What's Inside
 
-👉 完整大白话操作指南请直接看：**[docs/PM-QUICKSTART.zh-CN.md](docs/PM-QUICKSTART.zh-CN.md)**
+This GitHub Template Repository gives you a production-inspired, out-of-the-box AI-native software delivery harness built around 5 components:
 
-### 方式一：用它开一个全新项目
+1. **Governance & Single Source of Truth (`AGENTS.md` + `docs/`)**
+   - A concise repository map, layered architecture guidelines, strict TypeScript/UX rules, and non-negotiable guardrails (no direct pushes to `main`, no autonomous PR approval or merging).
+2. **8 Specialist Review Agents (`.github/agents/` + `.github/agent-memory/`)**
+   - Domain-focused agents with dedicated persistent cross-session memory files:
+     - `product-spec-critic` — evaluates problem clarity, measurable acceptance criteria, edge cases, and non-goals
+     - `architecture-advocate` — enforces layer boundaries, modularity, hook hygiene, and strict TypeScript
+     - `security-advocate` — audits XSS, injection risks, secret exposure, and CI workflow permissions
+     - `performance-advocate` — watches bundle budgets, rendering overhead, and algorithmic complexity
+     - `unit-testing-advocate` — verifies meaningful behavior tests, edge cases, and deterministic coverage
+     - `ux-a11y-guardian` — enforces semantic HTML, keyboard/ARIA accessibility, and Light/Dark design tokens
+     - `docs-update` — prevents documentation drift and broken internal links
+     - `debugger` — executes structured reproduce → isolate → root-cause → regression-test loops
+3. **15 End-to-End Copilot CLI Skills (`.github/skills/`)**
+   - **Stage 1 · Intent → Plan:** `/start-feature`, `/grade-spec`, `/grade-plan`, `/create-poc`, `/file-issue`
+   - **Stage 2 · Build → PR:** `/implement-task`, `/implement-change`, `/auto-fix-issue`, `/push`
+   - **Stage 3 · Review → Green CI:** `/code-review`, `/deliberate` (structured `KEEP` / `WITHDRAW` / `ESCALATE` adjudication), `/pr-babysit`, `/fix-ci`
+   - **Stage 4 · Learn → Sweep:** `/pr-learn` (post-merge learning with explicit human approval gate), `/sweep-bugs`
+4. **Merge-Blocking CI Gates, Visual Regression & Harness Evals (`.github/workflows/` + `scripts/`)**
+   - Prettier formatting, ESLint, strict TypeScript (`tsc --noEmit`), harness schema & broken-link validator, Vitest unit tests with **≥ 80% coverage**, gzipped bundle-size budget, Playwright functional E2E + **Light/Dark visual snapshot regression**, **Human-in-the-Loop (HITL)** checklists on sensitive changes, and automated harness regression evals (`npm run eval:harness`).
+5. **Runnable Demo App (`AI-Native Factory Board`)**
+   - A clean React 19 + TypeScript + Vite interactive feature/work-item board with Light/Dark theme switching so you can exercise every local and CI gate from day one.
 
-1. 点击 GitHub 页面右上角的 **Use this template** → 创建你的新仓库，并 clone 到本地。
-2. 安装依赖并启动示范页面看效果：
+---
+
+## 3-Minute Quickstart
+
+👉 New to coding or driving this as a Product Manager? Start with **[docs/PM-QUICKSTART.md](docs/PM-QUICKSTART.md)**.
+
+### Option 1: Start a Brand-New Project
+
+1. Click **Use this template** in the top-right corner of GitHub, create your repository, and clone it locally.
+2. Install dependencies and launch the demo app:
    ```bash
    npm install
    npm run dev
    ```
-3. 在项目目录启动 **GitHub Copilot CLI**（或在 **Paseo** 中打开该目录），直接输入：
+3. Open **GitHub Copilot CLI** (or your preferred agent CLI) in the repo and run:
    ```text
-   /start-feature 给看板加一个按优先级筛选和导出 CSV 的功能
+   /start-feature Add priority filtering and CSV export to the Factory Board
    ```
-4. 按提示走完 4 步闭环：
-   - 你审批 Spec 和执行计划 → AI 自动建 Issue
-   - `/implement-task` 或 `/auto-fix-issue <Issue号>` → AI 写代码、写测试、过本地门禁、开 PR
-   - `/code-review <PR号>` + `/pr-babysit <PR号>` → 专家组评审、投票过滤噪音、自动修绿 CI
-   - 你在浏览器验收并点击 **Merge** → 运行 `/pr-learn <PR号>` 让系统越用越聪明
+4. Follow the 4-stage loop:
+   - Approve the graded Spec and Execution Plan → agents file GitHub Issues.
+   - Run `/implement-task` or `/auto-fix-issue <issue-number>` → agents implement, write tests, validate locally, and open a Draft PR.
+   - Run `/code-review <pr-number>` and `/pr-babysit <pr-number>` → specialist panel reviews, filters noise via `/deliberate`, and drives CI green.
+   - Verify the change yourself and click **Merge** → run `/pr-learn <pr-number>` to feed validated lessons back into docs and agent memory.
 
-### 方式二：把这套 AI 研发框架一键装进你已有的老项目
+### Option 2: Bootstrap Into an Existing Repository
 
-在 PowerShell 中运行：
+**Windows (PowerShell):**
 
 ```powershell
 .\scripts\bootstrap-harness.ps1 -TargetPath "C:\path\to\your-existing-repo"
 ```
 
-脚本会自动把 `.github/agents`、`.github/skills`、`.github/agent-memory`、`AGENTS.md` 和基础治理文档复制到目标仓库（已存在的同名文件默认不覆盖）。
+**macOS / Linux (Bash):**
+
+```bash
+./scripts/bootstrap-harness.sh /path/to/your-existing-repo
+```
+
+The script copies `.github/agents`, `.github/agent-memory`, `.github/skills`, `AGENTS.md`, `docs/`, `evals/`, and harness validators into the target repository without overwriting existing files by default.
 
 ---
 
-## 本地一键质检命令
+## Local Quality Gates
 
 ```bash
-npm run validate      # 一键跑全套门禁（格式/Lint/类型/Harness校验/80%+单测覆盖率/构建/包体积）
-npm run test:e2e      # 跑 Playwright 浏览器功能测试 + 明/暗主题视觉截图对比
-npm run eval:harness  # 跑 Harness 自身回归评估
+npm run validate      # Format, ESLint, TypeScript, harness & link checks, >=80% coverage, build, bundle budget
+npm run test:e2e      # Playwright browser E2E + Light/Dark visual snapshot regression
+npm run eval:harness  # Regression-test harness safety, HITL, and memory invariants
 ```
 
 ---
 
-## 详细文档导航
+## Documentation Index
 
-- [PM 零代码上手指南（中文）](docs/PM-QUICKSTART.zh-CN.md)
-- [AI-Native 流水线架构设计](docs/harness-design.md)
-- [应用分层架构规范](docs/architecture.md)
-- [编码与 TypeScript 黄金准则](docs/golden-principles.md)
-- [分支、PR 与多 Agent 评审流程](docs/pr-workflow.md)
-- [单测、E2E 与视觉截图回归规范](docs/testing.md)
+- [PM & Product Engineer Quickstart](docs/PM-QUICKSTART.md)
+- [Harness Design & 4-Stage Lifecycle](docs/harness-design.md)
+- [Application Architecture & Layer Rules](docs/architecture.md)
+- [Golden Coding & TypeScript Principles](docs/golden-principles.md)
+- [Branching, PR Size & Review Workflow](docs/pr-workflow.md)
+- [Unit, E2E & Visual Regression Testing](docs/testing.md)

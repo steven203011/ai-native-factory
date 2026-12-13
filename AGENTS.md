@@ -43,7 +43,7 @@ evals/                -> Regression test cases for validating the agent harness 
 
 | Topic                                | Document                                                                       |
 | ------------------------------------ | ------------------------------------------------------------------------------ |
-| PM & non-coder quickstart (中文)     | [docs/PM-QUICKSTART.zh-CN.md](docs/PM-QUICKSTART.zh-CN.md)                     |
+| PM & Product Engineer quickstart     | [docs/PM-QUICKSTART.md](docs/PM-QUICKSTART.md)                                 |
 | Harness design & 4-stage lifecycle   | [docs/harness-design.md](docs/harness-design.md)                               |
 | Architecture & layer boundaries      | [docs/architecture.md](docs/architecture.md)                                   |
 | Coding standards & TypeScript rules  | [docs/golden-principles.md](docs/golden-principles.md)                         |
