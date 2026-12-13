@@ -1,7 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { App } from '../../App';
+import * as csvExport from '../../lib/csvExport';
 
 describe('AI-Native Factory Board', () => {
   it('renders initial metrics and work items', () => {
@@ -64,5 +65,40 @@ describe('AI-Native Factory Board', () => {
     await user.click(themeButton);
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
     expect(screen.getByRole('button', { name: 'Switch to light theme' })).toBeInTheDocument();
+  });
+
+  it('filters by priority, updates visible export count, disables on empty, and exports filtered CSV', async () => {
+    const user = userEvent.setup();
+    const exportSpy = vi.spyOn(csvExport, 'downloadWorkItemsCsv').mockImplementation(() => {});
+
+    try {
+      render(<App />);
+
+      const exportButton = screen.getByRole('button', {
+        name: /Export 4 visible work items as CSV/,
+      });
+      expect(exportButton).toBeEnabled();
+
+      await user.selectOptions(screen.getByLabelText('Filter by priority'), 'P1');
+      expect(screen.getAllByRole('listitem')).toHaveLength(2);
+      expect(screen.getByTestId('metric-total')).toHaveTextContent('4');
+
+      const filteredExportButton = screen.getByRole('button', {
+        name: /Export 2 visible work items as CSV/,
+      });
+      await user.click(filteredExportButton);
+      expect(exportSpy).toHaveBeenCalledTimes(1);
+      expect(exportSpy.mock.calls[0]?.[0].map((item) => item.id)).toEqual(['item-2', 'item-3']);
+
+      await user.click(screen.getByRole('button', { name: '1. Spec & Plan' }));
+      expect(screen.getByRole('status')).toHaveTextContent(
+        'No work items match your current filter.',
+      );
+      expect(
+        screen.getByRole('button', { name: /Export 0 visible work items as CSV/ }),
+      ).toBeDisabled();
+    } finally {
+      exportSpy.mockRestore();
+    }
   });
 });

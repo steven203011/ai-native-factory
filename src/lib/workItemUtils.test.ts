@@ -45,7 +45,7 @@ describe('workItemUtils', () => {
     ).toThrow('Work item title cannot be empty');
   });
 
-  it('filters by stage and case-insensitive search query', () => {
+  it('filters by stage, priority, and case-insensitive search query with AND logic', () => {
     const byStage = filterWorkItems(INITIAL_WORK_ITEMS, 'review', '');
     expect(byStage).toHaveLength(1);
     expect(byStage[0]?.id).toBe('item-3');
@@ -53,6 +53,15 @@ describe('workItemUtils', () => {
     const byQuery = filterWorkItems(INITIAL_WORK_ITEMS, 'all', 'DARK-MODE');
     expect(byQuery).toHaveLength(1);
     expect(byQuery[0]?.id).toBe('item-3');
+
+    const byPriority = filterWorkItems(INITIAL_WORK_ITEMS, 'all', '', 'P1');
+    expect(byPriority.map((i) => i.id)).toEqual(['item-2', 'item-3']);
+
+    const combined = filterWorkItems(INITIAL_WORK_ITEMS, 'build', 'focus', 'P1');
+    expect(combined.map((i) => i.id)).toEqual(['item-2']);
+
+    const mismatch = filterWorkItems(INITIAL_WORK_ITEMS, 'build', 'focus', 'P0');
+    expect(mismatch).toHaveLength(0);
   });
 
   it('computes accurate metrics including empty list edge case', () => {
