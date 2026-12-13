@@ -41,13 +41,15 @@ export function filterWorkItems(
   items: readonly WorkItem[],
   stageFilter: Stage | 'all',
   query: string,
+  priorityFilter: Priority | 'all' = 'all',
 ): WorkItem[] {
   const normalizedQuery = query.trim().toLowerCase();
   return items.filter((item) => {
     const matchesStage = stageFilter === 'all' || item.stage === stageFilter;
+    const matchesPriority = priorityFilter === 'all' || item.priority === priorityFilter;
     const matchesQuery =
       normalizedQuery.length === 0 || item.title.toLowerCase().includes(normalizedQuery);
-    return matchesStage && matchesQuery;
+    return matchesStage && matchesPriority && matchesQuery;
   });
 }
 
