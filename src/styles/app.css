@@ -142,22 +142,21 @@ body {
 
 .toolbar {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  flex-direction: column;
+  gap: 10px;
   margin-bottom: 16px;
 }
 
 .toolbar-controls {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .toolbar-search {
-  width: 155px;
+  width: 100%;
+  min-width: 0;
 }
 
 .filter-tabs {
@@ -282,6 +281,9 @@ body {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .intake-form {
+    grid-template-columns: 1fr;
+  }
+  .toolbar-controls {
     grid-template-columns: 1fr;
   }
   .item-card {
