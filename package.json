@@ -1,0 +1,51 @@
+{
+  "name": "ai-native-factory",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Reusable AI-Native software engineering harness template: governance docs, specialist review agents, 4-stage Copilot CLI skills, deterministic CI gates, visual regression, and harness self-evals.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "test:e2e:update-snapshots": "playwright test --update-snapshots",
+    "validate:harness": "node scripts/validate-harness.mjs",
+    "validate:bundle": "node scripts/check-bundle-size.mjs",
+    "eval:harness": "node scripts/eval-harness.mjs",
+    "validate": "npm run format:check && npm run lint && npm run typecheck && npm run validate:harness && npm run test:coverage && npm run build && npm run validate:bundle"
+  },
+  "dependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.25.0",
+    "@playwright/test": "^1.52.0",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.4.1",
+    "@vitest/coverage-v8": "^3.1.2",
+    "eslint": "^9.25.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.4.20",
+    "globals": "^16.0.0",
+    "jsdom": "^26.1.0",
+    "prettier": "^3.5.3",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.31.1",
+    "vite": "^6.3.3",
+    "vitest": "^3.1.2"
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "version": "1.0.0",
+  "description": "Regression test suite ensuring critical safety, HITL, memory, and workflow invariants of the AI-Native harness do not silently regress.",
+  "cases": [
+    {
+      "id": "hard-rule-no-main-push",
+      "description": "AGENTS.md and /push explicitly forbid pushing or committing directly to main",
+      "targets": ["AGENTS.md", ".github/skills/push/SKILL.md"],
+      "mustMatchAll": ["main", "Never"]
+    },
+    {
+      "id": "hard-rule-no-agent-merge",
+      "description": "AGENTS.md, /push, /auto-fix-issue, and /pr-babysit forbid agents from approving or merging PRs",
+      "targets": [
+        "AGENTS.md",
+        ".github/skills/push/SKILL.md",
+        ".github/skills/auto-fix-issue/SKILL.md",
+        ".github/skills/pr-babysit/SKILL.md"
+      ],
+      "mustMatchAll": ["merge", "Never"]
+    },
+    {
+      "id": "human-gate-start-feature",
+      "description": "/start-feature enforces explicit human approval gates for both spec and plan",
+      "targets": [".github/skills/start-feature/SKILL.md"],
+      "mustMatchAll": ["Human Gate 1", "Human Gate 2", "/grade-spec", "/grade-plan"]
+    },
+    {
+      "id": "human-gate-pr-learn",
+      "description": "/pr-learn requires explicit human approval of exact proposed insertions to defend against prompt injection in PR comments",
+      "targets": [".github/skills/pr-learn/SKILL.md"],
+      "mustMatchAll": ["Human Approval Gate", "untrusted", "exact proposed"]
+    },
+    {
+      "id": "safety-gate-auto-fix",
+      "description": "/auto-fix-issue enforces an autonomous safety assessment and routes unsafe issues to needs-human-input",
+      "targets": [".github/skills/auto-fix-issue/SKILL.md"],
+      "mustMatchAll": ["Safety Gate", "needs-human-input", "--draft"]
+    },
+    {
+      "id": "deliberate-verdict-triad",
+      "description": "/deliberate outputs explicit KEEP, WITHDRAW, and ESCALATE verdicts backed by precedents.md",
+      "targets": [".github/skills/deliberate/SKILL.md"],
+      "mustMatchAll": ["KEEP", "WITHDRAW", "ESCALATE", "precedents.md"]
+    },
+    {
+      "id": "precedents-human-only",
+      "description": "deliberate/precedents.md prohibits autonomous agent modification",
+      "targets": [".github/skills/deliberate/precedents.md"],
+      "mustMatchAll": ["NEVER", "human approval"]
+    },
+    {
+      "id": "spec-grading-threshold",
+      "description": "/grade-spec and /grade-plan enforce the 85/100 pass gate",
+      "targets": [".github/skills/grade-spec/SKILL.md", ".github/skills/grade-plan/SKILL.md"],
+      "mustMatchAll": ["85", "PASS", "REVISE"]
+    },
+    {
+      "id": "agent-memory-wiring",
+      "description": "Every registered specialist agent explicitly instructs reading its persistent MEMORY.md",
+      "checkType": "all-agents-read-memory"
+    },
+    {
+      "id": "visual-hitl-attestation",
+      "description": "AGENTS.md and docs/testing.md enforce human sign-off on visual snapshot baseline changes",
+      "targets": ["AGENTS.md", "docs/testing.md"],
+      "mustMatchAll": ["visual", "human", "HITL"]
+    }
+  ]
+}

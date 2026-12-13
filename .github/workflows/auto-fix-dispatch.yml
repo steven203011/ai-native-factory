@@ -1,0 +1,99 @@
+name: Auto-Fix Backlog Dispatcher
+
+on:
+  schedule:
+    # Daily at 15:00 UTC (23:00 Asia/Shanghai)
+    - cron: '0 15 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Preview eligible auto-fix issues without posting dispatch comments'
+        required: false
+        type: boolean
+        default: true
+      max_issues:
+        description: 'Maximum number of issues to queue per run'
+        required: false
+        type: number
+        default: 3
+
+concurrency:
+  group: auto-fix-dispatcher
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+
+jobs:
+  triage-and-dispatch:
+    name: Identify Eligible auto-fix Issues
+    runs-on: ubuntu-latest
+    steps:
+      - name: Scan open auto-fix issues
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const dryRun =
+              context.eventName === 'workflow_dispatch'
+                ? context.payload.inputs.dry_run !== 'false'
+                : true;
+            const maxIssues = Number(context.payload.inputs?.max_issues || 3);
+
+            const issues = await github.paginate(github.rest.issues.listForRepo, {
+              owner,
+              repo,
+              state: 'open',
+              labels: 'auto-fix',
+              per_page: 50,
+            });
+
+            const candidates = issues.filter((issue) => {
+              if (issue.pull_request) return false;
+              const labelNames = issue.labels.map((l) =>
+                typeof l === 'string' ? l : l.name,
+              );
+              return !labelNames.includes('needs-human-input');
+            });
+
+            const openPrs = await github.paginate(github.rest.pulls.list, {
+              owner,
+              repo,
+              state: 'open',
+              per_page: 50,
+            });
+            const prBodies = openPrs.map((p) => `${p.title}\n${p.body || ''}`).join('\n');
+
+            const ready = candidates
+              .filter((issue) => !new RegExp(`#${issue.number}\\b`).test(prBodies))
+              .slice(0, maxIssues);
+
+            const lines = [
+              `### Auto-Fix Backlog Scan (${dryRun ? 'DRY RUN' : 'DISPATCH'})`,
+              `- Open \`auto-fix\` candidates: **${candidates.length}**`,
+              `- Ready without an open PR (cap ${maxIssues}): **${ready.length}**`,
+              '',
+            ];
+
+            for (const issue of ready) {
+              lines.push(`- #${issue.number}: ${issue.title} (${issue.html_url})`);
+              if (!dryRun) {
+                await github.rest.issues.createComment({
+                  owner,
+                  repo,
+                  issue_number: issue.number,
+                  body:
+                    'Queued by **Auto-Fix Backlog Dispatcher**. Run `/auto-fix-issue ' +
+                    issue.number +
+                    '` locally in GitHub Copilot CLI (or via your Paseo nightly schedule) to implement and open a Draft PR.',
+                });
+              }
+            }
+
+            if (ready.length === 0) {
+              lines.push('_No eligible issues waiting for auto-fix._');
+            }
+
+            await core.summary.addRaw(lines.join('\n')).write();

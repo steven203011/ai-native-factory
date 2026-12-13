@@ -1,0 +1,57 @@
+name: Harness Regression Evals
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'AGENTS.md'
+      - '.github/agents/**'
+      - '.github/agent-memory/**'
+      - '.github/skills/**'
+      - 'evals/**'
+      - 'scripts/validate-harness.mjs'
+      - 'scripts/eval-harness.mjs'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'AGENTS.md'
+      - '.github/agents/**'
+      - '.github/agent-memory/**'
+      - '.github/skills/**'
+      - 'evals/**'
+      - 'scripts/validate-harness.mjs'
+      - 'scripts/eval-harness.mjs'
+  schedule:
+    - cron: '0 2 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  eval-harness:
+    name: Validate & Regression-Test Agent Harness
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run harness structural validator
+        run: npm run validate:harness
+      - name: Run harness regression evals
+        run: |
+          node scripts/eval-harness.mjs
+          node scripts/eval-harness.mjs --json > eval-report.json
+      - name: Publish eval summary
+        shell: bash
+        run: |
+          echo "### Harness Regression Eval Summary" >> "$GITHUB_STEP_SUMMARY"
+          node -e "const r = JSON.parse(require('fs').readFileSync('eval-report.json','utf8')); console.log('- Score: **' + r.passCount + '/' + r.totalCount + ' (' + r.scorePct + '%)**');" >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload eval report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: harness-eval-report
+          path: eval-report.json
+          retention-days: 30

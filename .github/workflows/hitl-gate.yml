@@ -1,0 +1,103 @@
+name: Human-in-the-Loop (HITL) Governance Gate
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  hitl-check:
+    name: Check Sensitive Governance & Visual Surfaces
+    runs-on: ubuntu-latest
+    steps:
+      - name: Inspect PR files & post HITL checklist if needed
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const prNumber = context.payload.pull_request.number;
+
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              owner,
+              repo,
+              pull_number: prNumber,
+              per_page: 100,
+            });
+
+            const names = files.map((f) => f.filename);
+            const triggers = {
+              visual: names.filter((n) => n.startsWith('e2e/__snapshots__/')),
+              governance: names.filter((n) => n === 'AGENTS.md' || n.startsWith('docs/')),
+              harness: names.filter(
+                (n) =>
+                  n.startsWith('.github/agents/') ||
+                  n.startsWith('.github/skills/') ||
+                  n.startsWith('.github/agent-memory/'),
+              ),
+              workflows: names.filter((n) => n.startsWith('.github/workflows/')),
+            };
+
+            const hasSensitive = Object.values(triggers).some((list) => list.length > 0);
+            if (!hasSensitive) {
+              core.info('No HITL-sensitive files modified in this PR.');
+              return;
+            }
+
+            const marker = '<!-- hitl-review-gate -->';
+            const sections = [];
+            if (triggers.visual.length > 0) {
+              sections.push(
+                `- [ ] **Visual Snapshot Sign-Off** (${triggers.visual.length} file(s)): I inspected the before/after rendered screenshots in *Files changed* and confirmed the visual update is intentional.`,
+              );
+            }
+            if (triggers.governance.length > 0) {
+              sections.push(
+                `- [ ] **Governance / Docs Review** (${triggers.governance.length} file(s)): I reviewed all changes to \`AGENTS.md\` / \`docs/\` and confirmed no untrusted or unintended rules were added.`,
+              );
+            }
+            if (triggers.harness.length > 0) {
+              sections.push(
+                `- [ ] **Agent / Skill / Memory Review** (${triggers.harness.length} file(s)): I verified all harness definitions preserve hard safety boundaries (no auto-merge, no push to main).`,
+              );
+            }
+            if (triggers.workflows.length > 0) {
+              sections.push(
+                `- [ ] **CI Workflow Security Review** (${triggers.workflows.length} file(s)): I verified minimal \`permissions:\` and that no merge-blocking quality gates were weakened.`,
+              );
+            }
+
+            const body = [
+              marker,
+              '### Human-in-the-Loop (HITL) Sign-Off Checklist',
+              '',
+              'This PR modifies sensitive visual or governance surfaces. Agents must **not** check these boxes or merge this PR. Please confirm before clicking **Merge**:',
+              '',
+              ...sections,
+            ].join('\n');
+
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner,
+              repo,
+              issue_number: prNumber,
+              per_page: 100,
+            });
+            const existing = comments.find((c) => c.body && c.body.includes(marker));
+
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner,
+                repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: prNumber,
+                body,
+              });
+            }

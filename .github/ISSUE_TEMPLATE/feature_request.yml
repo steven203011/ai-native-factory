@@ -1,0 +1,26 @@
+name: Feature Request
+description: Propose a new feature for /start-feature
+labels: ['enhancement']
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Problem & User Goal
+      description: What user problem are we solving and why does it matter?
+    validations:
+      required: true
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Acceptance Criteria
+      description: Measurable outcomes that define "done"
+      placeholder: |
+        - [ ] Users can ...
+        - [ ] Empty/error state shows ...
+    validations:
+      required: true
+  - type: textarea
+    id: non_goals
+    attributes:
+      label: Non-Goals (Out of Scope)
+      description: Explicitly list what should NOT be built in this slice

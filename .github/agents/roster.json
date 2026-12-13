@@ -1,0 +1,52 @@
+{
+  "agents": [
+    {
+      "name": "product-spec-critic",
+      "domain": "specs-and-plans",
+      "scopes": ["spec", "plan"],
+      "memory": ".github/agent-memory/product-spec-critic/MEMORY.md"
+    },
+    {
+      "name": "architecture-advocate",
+      "domain": "architecture-and-types",
+      "scopes": ["feature", "fix", "refactor"],
+      "memory": ".github/agent-memory/architecture-advocate/MEMORY.md"
+    },
+    {
+      "name": "security-advocate",
+      "domain": "security-and-workflows",
+      "scopes": ["feature", "fix", "workflow", "deps"],
+      "memory": ".github/agent-memory/security-advocate/MEMORY.md"
+    },
+    {
+      "name": "performance-advocate",
+      "domain": "performance-and-bundle",
+      "scopes": ["feature", "refactor", "deps"],
+      "memory": ".github/agent-memory/performance-advocate/MEMORY.md"
+    },
+    {
+      "name": "unit-testing-advocate",
+      "domain": "testing-and-coverage",
+      "scopes": ["feature", "fix", "test"],
+      "memory": ".github/agent-memory/unit-testing-advocate/MEMORY.md"
+    },
+    {
+      "name": "ux-a11y-guardian",
+      "domain": "ux-tokens-and-a11y",
+      "scopes": ["feature", "ui", "styles"],
+      "memory": ".github/agent-memory/ux-a11y-guardian/MEMORY.md"
+    },
+    {
+      "name": "docs-update",
+      "domain": "documentation-sync",
+      "scopes": ["feature", "docs", "workflow"],
+      "memory": ".github/agent-memory/docs-update/MEMORY.md"
+    },
+    {
+      "name": "debugger",
+      "domain": "root-cause-debugging",
+      "scopes": ["fix", "ci"],
+      "memory": ".github/agent-memory/debugger/MEMORY.md"
+    }
+  ]
+}
