@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { MetricsBar } from '../../components/MetricsBar';
 import { WorkItemCard } from '../../components/WorkItemCard';
+import { downloadWorkItemsCsv } from '../../lib/csvExport';
 import {
   INITIAL_WORK_ITEMS,
   computeMetrics,
@@ -18,14 +19,21 @@ import {
 } from '../../types/workItem';
 import { NewItemForm } from './NewItemForm';
 
+type PriorityFilter = Priority | 'all';
+
+function isPriorityFilter(value: string): value is PriorityFilter {
+  return value === 'all' || value === 'P0' || value === 'P1' || value === 'P2';
+}
+
 export function FactoryBoard() {
   const [items, setItems] = useState<WorkItem[]>(() => [...INITIAL_WORK_ITEMS]);
   const [stageFilter, setStageFilter] = useState<Stage | 'all'>('all');
+  const [priorityFilter, setPriorityFilter] = useState<PriorityFilter>('all');
   const [query, setQuery] = useState('');
   const [nextId, setNextId] = useState(INITIAL_WORK_ITEMS.length + 1);
 
   const metrics = computeMetrics(items);
-  const visibleItems = filterWorkItems(items, stageFilter, query);
+  const visibleItems = filterWorkItems(items, stageFilter, query, priorityFilter);
 
   function handleAdd(payload: { title: string; priority: Priority; owner: OwnerType }) {
     const newItem = createWorkItem({
@@ -80,14 +88,43 @@ export function FactoryBoard() {
           ))}
         </div>
 
-        <input
-          type="search"
-          className="input"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search work items..."
-          aria-label="Search work items"
-        />
+        <div className="toolbar-controls">
+          <select
+            className="select"
+            value={priorityFilter}
+            onChange={(event) => {
+              const next = event.target.value;
+              if (isPriorityFilter(next)) {
+                setPriorityFilter(next);
+              }
+            }}
+            aria-label="Filter by priority"
+          >
+            <option value="all">All Priorities</option>
+            <option value="P0">P0</option>
+            <option value="P1">P1</option>
+            <option value="P2">P2</option>
+          </select>
+
+          <input
+            type="search"
+            className="input toolbar-search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search work items..."
+            aria-label="Search work items"
+          />
+
+          <button
+            type="button"
+            className="button"
+            disabled={visibleItems.length === 0}
+            onClick={() => downloadWorkItemsCsv(visibleItems)}
+            aria-label={`Export ${visibleItems.length} visible work items as CSV`}
+          >
+            Export CSV ({visibleItems.length})
+          </button>
+        </div>
       </div>
 
       {visibleItems.length > 0 ? (
