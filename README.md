@@ -55,21 +55,55 @@ This GitHub Template Repository gives you a production-inspired, out-of-the-box 
    - Run `/code-review <pr-number>` and `/pr-babysit <pr-number>` → specialist panel reviews, filters noise via `/deliberate`, and drives CI green.
    - Verify the change yourself and click **Merge** → run `/pr-learn <pr-number>` to feed validated lessons back into docs and agent memory.
 
-### Option 2: Bootstrap Into an Existing Repository
+### Option 2: Use With Existing Repositories (Zero-Touch User Scope — Recommended)
+
+For shared or established repositories that already have their own `AGENTS.md` and conventions, install the harness into your **local agent user directories** instead of copying files into the repo. Your target repo's `git status` stays completely clean, there are zero `AGENTS.md` conflicts, and the skills/agents work across all your repos automatically alongside each repo's own instructions.
 
 **Windows (PowerShell):**
 
 ```powershell
-.\scripts\bootstrap-harness.ps1 -TargetPath "C:\path\to\your-existing-repo"
+# Default: installs skills, agents, and memories into ~/.copilot/
+.\scripts\bootstrap-harness.ps1
+
+# Preview first without writing files:
+.\scripts\bootstrap-harness.ps1 -Scope User -Agent all -DryRun
+
+# Install for multiple agent CLIs (~/.copilot, ~/.claude, ~/.agents):
+.\scripts\bootstrap-harness.ps1 -Scope User -Agent all
 ```
 
 **macOS / Linux (Bash):**
 
 ```bash
-./scripts/bootstrap-harness.sh /path/to/your-existing-repo
+./scripts/bootstrap-harness.sh --user                     # ~/.copilot/ (default)
+./scripts/bootstrap-harness.sh --user --agent all         # ~/.copilot/, ~/.claude/, ~/.agents/
+./scripts/bootstrap-harness.sh --user --agent all --dry-run
 ```
 
-The script copies `.github/agents`, `.github/agent-memory`, `.github/skills`, `AGENTS.md`, `docs/`, `evals/`, and harness validators into the target repository without overwriting existing files by default.
+| `-Agent` / `--agent` | Installed User Folders                                                 |
+| -------------------- | ---------------------------------------------------------------------- |
+| `copilot` (default)  | `~/.copilot/skills/`, `~/.copilot/agents/`, `~/.copilot/agent-memory/` |
+| `claude`             | `~/.claude/skills/`, `~/.claude/agents/`                               |
+| `agents`             | `~/.agents/skills/`                                                    |
+| `all`                | All three locations above                                              |
+
+### Option 3: Bootstrap Full Harness Into a Standalone Repository
+
+If you want to commit the full governance harness (`AGENTS.md`, `docs/`, `evals/`, validators, skills, and agents) directly into a repository you own:
+
+**Windows (PowerShell):**
+
+```powershell
+.\scripts\bootstrap-harness.ps1 -TargetPath "C:\path\to\your-standalone-repo"
+```
+
+**macOS / Linux (Bash):**
+
+```bash
+./scripts/bootstrap-harness.sh /path/to/your-standalone-repo
+```
+
+Both modes skip existing files by default (pass `-Force` / `--force` to overwrite).
 
 ---
 
