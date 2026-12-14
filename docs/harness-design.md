@@ -40,7 +40,7 @@ Stage 4: Learn   -> /pr-learn -> Gap analysis -> Proposed doc/memory diffs
 
 When adopting this harness on a new or existing repo:
 
-1. Start with one small, well-bounded workflow (e.g., `/implement-change` + `npm run validate`).
-2. Measure defect rate and review signal quality.
-3. Add specialized agents and automated gates as recurring failure modes emerge.
-4. Connect proven workflows together (`/start-feature` -> `/auto-fix-issue` -> `/pr-babysit` -> `/pr-learn`).
+1. **For shared or existing repos:** Start with zero-touch **User-scope installation** (`.\scripts\bootstrap-harness.ps1` / `./scripts/bootstrap-harness.sh --user`), which installs skills and agents into `~/.copilot`, `~/.claude`, or `~/.agents` without touching the repo's `git status` or conflicting with its existing `AGENTS.md`.
+2. Start with one small, well-bounded workflow (e.g., `/implement-change` + local validation).
+3. Measure defect rate and review signal quality.
+4. Once proven, promote selected team-wide rules or gates incrementally into the repository (or use `-TargetPath` for greenfield repos) and connect the full 4-stage loop (`/start-feature` -> `/auto-fix-issue` -> `/pr-babysit` -> `/pr-learn`).
